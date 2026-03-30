@@ -3,222 +3,414 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hoscmic - The Golden Sorting</title>
+    <title>Hoscmic - Student Portal</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Great+Vibes&family=Spectral:italic,wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
     <style>
-        :root {
-            --gold: #d4af37;
-            --dark-gold: #996515;
-            --parchment: #f4e4bc;
-        }
-
+        :root { --accent: #d4af37; --glow: rgba(212, 175, 55, 0.5); }
         body { 
-            background-color: #050505; 
-            color: var(--gold);
-            font-family: 'Spectral', serif;
-            overflow-x: hidden;
+            background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
+            color: #eee; font-family: 'Quicksand', sans-serif; min-height: 100vh; overflow-x: hidden;
         }
-
-        /* Efek Tekstur Perkamen Kuno */
-        .parchment-card {
-            background: radial-gradient(circle, #f4e4bc 0%, #d2b48c 100%);
-            border: 8px double var(--dark-gold);
-            box-shadow: 0 0 30px rgba(212, 175, 55, 0.2), inset 0 0 50px rgba(0,0,0,0.1);
-            color: #2c1e05;
-            position: relative;
-        }
-
         .cinzel { font-family: 'Cinzel Decorative', cursive; }
-        .handwriting { font-family: 'Great Vibes', cursive; font-size: 1.8rem; }
-
-        /* Tombol Emas Berefek Kilau (Glitter) */
-        .gold-btn {
-            background: linear-gradient(145deg, #d4af37, #aa8513);
-            color: black;
-            font-weight: bold;
-            text-transform: uppercase;
-            letter-spacing: 2px;
-            transition: 0.4s;
-            position: relative;
-            overflow: hidden;
-            border: 1px solid #fff;
-        }
-
-        .gold-btn:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 0 20px var(--gold);
-        }
-
-        .gold-btn::after {
-            content: '';
-            position: absolute;
-            top: -50%; font-family: 'Spectral', serif;
-            left: -60%;
-            width: 20%;
-            height: 200%;
-            background: rgba(255, 255, 255, 0.4);
-            transform: rotate(30deg);
+        
+        /* Glassmorphism 3D Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), inset 0 0 15px var(--glow);
+            border-radius: 20px;
             transition: 0.5s;
         }
+        .glass-card:hover { transform: translateY(-5px) scale(1.01); border-color: var(--accent); }
 
-        .gold-btn:hover::after { left: 120%; }
-
-        /* Efek Lilin Melayang di Background */
-        .candle {
-            position: fixed;
-            width: 2px;
-            height: 50px;
-            background: rgba(212, 175, 55, 0.3);
-            animation: float 6s infinite ease-in-out;
-            z-index: -1;
+        /* Sparkle Animation */
+        .sparkle {
+            position: absolute; width: 4px; height: 4px; border-radius: 50%;
+            background: white; box-shadow: 0 0 10px white;
+            animation: blink 2s infinite ease-in-out;
         }
+        @keyframes blink { 0%, 100% { opacity: 0; transform: scale(0.5); } 50% { opacity: 1; transform: scale(1.2); } }
 
-        @keyframes float {
-            0%, 100% { transform: translateY(0) rotate(0); opacity: 0.2; }
-            50% { transform: translateY(-50px) rotate(5deg); opacity: 0.6; }
-        }
+        /* House Specific Themes */
+        .theme-Gryffindor { --accent: #ff4d4d; --glow: rgba(255, 77, 77, 0.4); }
+        .theme-Slytherin { --accent: #2ecc71; --glow: rgba(46, 204, 113, 0.4); }
+        .theme-Ravenclaw { --accent: #3498db; --glow: rgba(52, 152, 219, 0.4); }
+        .theme-Hufflepuff { --accent: #f1c40f; --glow: rgba(241, 196, 15, 0.4); }
 
+        .accent-text { color: var(--accent); text-shadow: 0 0 10px var(--glow); }
+        .accent-border { border-color: var(--accent); }
+        .accent-bg { background: var(--accent); }
+
+        input, select { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 8px; padding: 5px 10px; }
         .hidden { display: none; }
-        .fade-in { animation: fadeIn 1.2s forwards; }
-        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
     </style>
 </head>
-<body class="min-h-screen flex flex-col items-center justify-center p-6">
+<body class="flex flex-col items-center justify-center p-4">
 
-    <div class="candle" style="left: 10%; top: 20%;"></div>
-    <div class="candle" style="right: 15%; top: 40%; animation-delay: 2s;"></div>
-    <div class="candle" style="left: 20%; bottom: 10%; animation-delay: 4s;"></div>
+    <div id="login-page" class="w-full max-w-md text-center py-20">
+        <h1 class="cinzel text-5xl mb-4 accent-text">HOSCMIC</h1>
+        <div class="glass-card p-8 mt-10">
+            <p class="cinzel text-sm tracking-widest mb-6 uppercase">The Great Hall Entrance</p>
+            <input id="username" type="text" placeholder="Firstname_Lastname" class="w-full mb-4 text-center">
+            <button onclick="startSorting()" class="w-full py-3 cinzel font-bold accent-bg text-black rounded-lg hover:brightness-110 transition">Reveal Your Destiny</button>
+        </div>
+    </div>
 
-    <div id="login-page" class="fade-in w-full max-w-lg text-center">
-        <h1 class="cinzel text-5xl mb-2 text-yellow-600 drop-shadow-[0_2px_2px_rgba(255,255,255,0.3)]">HOSCMIC</h1>
-        <p class="handwriting mb-8 text-yellow-200">The Sorting Ceremony awaits...</p>
-        
-        <div class="parchment-card p-10 rounded-sm">
-            <div class="border-2 border-dashed border-[#996515] p-6">
-                <p class="mb-6 uppercase tracking-widest font-bold">Registration of Magic</p>
-                <input id="username" type="text" placeholder="Tulis Namamu Disini..." 
-                    class="w-full bg-transparent border-b-2 border-[#996515] p-2 text-center text-xl focus:outline-none placeholder:italic placeholder:text-[#996515]/50 mb-8">
-                <button onclick="startSorting()" class="gold-btn px-10 py-3 rounded-sm shadow-lg">Begin Journey</button>
+    <div id="quiz-page" class="hidden w-full max-w-xl">
+        <div class="glass-card p-10 relative overflow-hidden">
+            <div id="quiz-content">
+                <h2 id="question-text" class="text-2xl cinzel text-center mb-8">...</h2>
+                <div id="options-container" class="grid gap-4"></div>
             </div>
         </div>
     </div>
 
-    <div id="quiz-page" class="hidden fade-in w-full max-w-2xl">
-        <div class="parchment-card p-10 rounded-sm">
-            <div class="flex justify-between items-center mb-6 border-b border-[#996515] pb-2">
-                <span id="progress" class="cinzel text-sm uppercase">Stage I</span>
-                <span class="cinzel text-sm">HOSCMIC</span>
-            </div>
-            <h2 id="question-text" class="text-3xl font-bold italic mb-10 text-center leading-snug">...</h2>
-            <div id="options-container" class="grid gap-6">
-                </div>
+    <div id="profile-page" class="hidden w-full max-w-3xl">
+        <div class="flex justify-between items-center mb-4 px-2">
+            <h2 class="cinzel text-xl accent-text italic">The Great Hall</h2>
+            <button onclick="logout()" class="text-xs uppercase tracking-widest opacity-50 hover:opacity-100 italic">Mischief Managed</button>
         </div>
-    </div>
 
-    <div id="profile-page" class="hidden fade-in w-full max-w-2xl">
-        <div class="parchment-card overflow-hidden rounded-sm shadow-2xl">
-            <div id="house-banner" class="h-48 flex items-center justify-center border-b-4 border-[#996515] relative overflow-hidden">
-                <div id="house-overlay" class="absolute inset-0 opacity-40"></div>
-                <h2 id="house-name" class="cinzel text-6xl text-white drop-shadow-[0_4px_4px_rgba(0,0,0,0.8)] z-10">HOUSE</h2>
+        <div id="main-card" class="glass-card overflow-hidden">
+            <div class="p-8 border-b border-white/10 flex flex-col md:flex-row gap-8 items-center">
+                <div class="relative">
+                    <div class="w-32 h-32 rounded-full border-4 accent-border overflow-hidden bg-gray-900 shadow-[0_0_20px_var(--glow)]">
+                        <img id="profile-img" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lucky" alt="pfp">
+                    </div>
+                    <div id="house-emblem" class="absolute -bottom-2 -right-2 w-12 h-12 rounded-full bg-black border-2 accent-border flex items-center justify-center text-xl">
+                        ✨
+                    </div>
+                </div>
+
+                <div class="flex-1 text-center md:text-left">
+                    <div class="flex flex-col md:flex-row items-center gap-3">
+                        <h1 id="p-name" class="cinzel text-3xl font-bold">WIZARD NAME</h1>
+                        <span id="p-title" class="px-3 py-1 bg-white/10 rounded text-[10px] uppercase tracking-tighter border accent-border">STUDENT</span>
+                    </div>
+                    <p id="p-house" class="accent-text cinzel tracking-widest text-lg uppercase mt-1">House Name</p>
+                    <p id="p-bio" class="italic text-sm opacity-70 mt-2">"Magic is believing in yourself."</p>
+                </div>
             </div>
 
-            <div class="p-8 text-center bg-[#f4e4bc] relative">
-                <div id="wax-seal" class="absolute -top-12 right-10 w-24 h-24 rounded-full flex items-center justify-center text-white font-bold cinzel shadow-xl transform rotate-12 transition-all duration-1000">
-                    HSC
+            <div class="p-8 grid md:grid-cols-3 gap-8 text-sm">
+                <div class="space-y-4">
+                    <h3 class="cinzel accent-text border-b border-white/10 pb-1">Academic</h3>
+                    <div><label class="opacity-50 block">Year Level</label> <select id="in-year" class="w-full text-xs" onchange="updateData()"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option><option>Year 6</option><option>Year 7</option></select></div>
+                    <div><label class="opacity-50 block">Favorite Subject</label> <select id="in-sub" class="w-full text-xs" onchange="updateData()"><option>Potions</option><option>Charms</option><option>DADA</option><option>Transfiguration</option><option>Herbology</option></select></div>
                 </div>
-
-                <div class="mb-6">
-                    <p class="uppercase tracking-[0.3em] text-xs text-[#996515] font-bold">Witchcraft & Wizardry</p>
-                    <h1 id="student-name" class="cinzel text-4xl mt-2 mb-4 font-bold border-b-2 border-dashed border-[#996515] inline-block px-4 text-[#2c1e05]">STUDENT NAME</h1>
+                <div class="space-y-4">
+                    <h3 class="cinzel accent-text border-b border-white/10 pb-1">Vital Records</h3>
+                    <div><label class="opacity-50 block">Birthday</label> <input type="date" id="in-birth" class="w-full text-xs" onchange="updateData()"></div>
+                    <div><label class="opacity-50 block">Enrollment Date</label> <p id="p-enroll" class="font-mono pt-1 text-xs">2026-03-30</p></div>
                 </div>
-
-                <p id="house-desc" class="italic text-lg text-[#5d4037] px-6 leading-relaxed">...</p>
-                
-                <div class="mt-10 pt-6 border-t border-[#996515] flex justify-around uppercase text-[10px] tracking-widest font-bold text-[#996515]">
-                    <div>No. Re-Sorting</div>
-                    <div>•</div>
-                    <div>Hoscmic Year 2026</div>
-                    <div>•</div>
-                    <div>Official Member</div>
+                <div class="space-y-4">
+                    <h3 class="cinzel accent-text border-b border-white/10 pb-1">House Pride</h3>
+                    <div class="bg-white/5 p-4 rounded-lg text-center">
+                        <p class="text-xs uppercase opacity-50">Points Earned</p>
+                        <p id="p-points" class="text-3xl font-bold cinzel mt-1">150</p>
+                    </div>
+                    <div><label class="opacity-50 block">Status</label> <span class="text-green-400">● Active</span></div>
                 </div>
             </div>
         </div>
-        <button onclick="localStorage.clear(); location.reload();" class="mt-6 text-[10px] text-yellow-700 hover:text-yellow-400 uppercase tracking-widest opacity-50 underline">Development: Clear Data (Reset)</button>
     </div>
 
     <script>
-        // Logika tetap sama namun dengan visual baru
-        const questions = [
-            { q: "Apa yang kamu cari saat masuk ke hutan gelap?", options: { "Gryffindor": "Petualangan mendebarkan", "Slytherin": "Rahasia kekuatan kuno", "Ravenclaw": "Pengetahuan yang hilang", "Hufflepuff": "Teman yang tersesat" }},
-            { q: "Sebuah peti berisi 4 benda. Mana yang kamu ambil?", options: { "Gryffindor": "Pedang Perak", "Slytherin": "Cincin Zamrud", "Ravenclaw": "Buku Tua", "Hufflepuff": "Cawan Kayu" }},
-            { q: "Sifat apa yang paling tidak kamu sukai?", options: { "Gryffindor": "Penakut", "Slytherin": "Kelemahan", "Ravenclaw": "Ketidaktahuan", "Hufflepuff": "Pengkhianatan" }},
-            { q: "Bagaimana cara kamu menghadapi masalah?", options: { "Gryffindor": "Lawan dengan berani", "Slytherin": "Cari jalan paling cerdik", "Ravenclaw": "Analisis setiap sudut", "Hufflepuff": "Hadapi dengan tenang & jujur" }},
-            { q: "Apa elemen favoritmu?", options: { "Gryffindor": "Api", "Slytherin": "Air", "Ravenclaw": "Udara", "Hufflepuff": "Tanah" }},
-            { q: "Buku apa yang ingin kamu tulis?", options: { "Gryffindor": "Memoar Pahlawan", "Slytherin": "Panduan Pemimpin", "Ravenclaw": "Ensiklopedi Sihir", "Hufflepuff": "Buku Masak & Keluarga" }},
-            { q: "Pilihlah satu jalan:", options: { "Gryffindor": "Jalan yang Terjal", "Slytherin": "Jalan yang Gelap", "Ravenclaw": "Jalan yang Lurus", "Hufflepuff": "Jalan yang Teduh" }}
+        // Logika Data
+        let questions = [
+            { q: "Apa hal terpenting dalam memenangkan duel?", options: { "Gryffindor": "Keberanian menyerang", "Slytherin": "Taktik licik", "Ravenclaw": "Analisis mantra lawan", "Hufflepuff": "Melindungi teman" }},
+            { q: "Pilih hewan pendamping:", options: { "Gryffindor": "Singa Emas", "Slytherin": "Ular Hijau", "Ravenclaw": "Burung Elang", "Hufflepuff": "Badger Setia" }}
+            // ... Tambahkan 5 lagi pertanyaanmu di sini agar jadi 7
         ];
 
-        const houseData = {
-            "Gryffindor": { color: "#740001", seal: "#ae0001", img: "https://i.pinimg.com/originals/74/4d/9b/744d9b642643a6d71b3152668582b998.jpg", desc: "Keberanianmu tak tertandingi. Kamu adalah sang Ksatria yang siap membela yang benar." },
-            "Slytherin": { color: "#1a472a", seal: "#2a623d", img: "https://i.pinimg.com/originals/60/a4/0f/60a40f283f3e1f0e4450337c756208a5.jpg", desc: "Ambisi dan kecerdikanmu menuntunmu ke puncak. Kamu adalah pemimpin yang tak terbendung." },
-            "Ravenclaw": { color: "#0e1a40", seal: "#222f5b", img: "https://i.pinimg.com/originals/9f/c7/24/9fc7241851e396656758452331c94025.jpg", desc: "Pikiranmu adalah senjatamu. Kebijaksanaan dan kreativitasmu melampaui batas langit." },
-            "Hufflepuff": { color: "#ecb939", seal: "#f0c75e", img: "https://i.pinimg.com/originals/f3/77/6c/f3776cb2b5b3a863768826500b65319b.jpg", desc: "Kesetiaanmu adalah harta paling berharga. Kamu adalah pelindung ketulusan dan kerja keras." }
-        };
-
-        let currentQuestion = 0;
         let scores = { "Gryffindor": 0, "Slytherin": 0, "Ravenclaw": 0, "Hufflepuff": 0 };
+        let currentIdx = 0;
 
         window.onload = () => {
-            const saved = localStorage.getItem('hoscmic_student');
-            if (saved) showProfile(JSON.parse(saved));
+            const saved = JSON.parse(localStorage.getItem('hoscmic_v2'));
+            if(saved) renderProfile(saved);
         };
 
         function startSorting() {
             const name = document.getElementById('username').value;
-            if (!name) return alert("Hanya penyihir bernama yang boleh masuk!");
+            if(!name.includes('_')) return alert("Gunakan format Firstname_Lastname!");
             localStorage.setItem('temp_name', name);
             document.getElementById('login-page').classList.add('hidden');
             document.getElementById('quiz-page').classList.remove('hidden');
-            loadQuestion();
+            showQuestion();
         }
 
-        function loadQuestion() {
-            if (currentQuestion >= questions.length) return finalizeSorting();
-            document.getElementById('progress').innerText = `Challenge ${currentQuestion + 1}`;
-            const q = questions[currentQuestion];
+        function showQuestion() {
+            if(currentIdx >= questions.length) return finalize();
+            const q = questions[currentIdx];
             document.getElementById('question-text').innerText = q.q;
             const container = document.getElementById('options-container');
             container.innerHTML = '';
-            
-            Object.entries(q.options).forEach(([house, text]) => {
-                const btn = document.createElement('button');
-                btn.className = "text-xl italic border border-[#996515] p-4 rounded-sm hover:bg-[#996515]/20 transition-all text-[#2c1e05]";
-                btn.innerText = text;
-                btn.onclick = () => { scores[house]++; currentQuestion++; loadQuestion(); };
-                container.appendChild(btn);
+            Object.entries(q.options).forEach(([h, txt]) => {
+                const b = document.createElement('button');
+                b.className = "p-4 glass-card hover:accent-bg hover:text-black transition uppercase text-xs tracking-widest cinzel";
+                b.innerText = txt;
+                b.onclick = () => { scores[h]++; currentIdx++; showQuestion(); };
+                container.appendChild(b);
             });
         }
 
-        function finalizeSorting() {
+        function finalize() {
             const house = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
-            const student = { name: localStorage.getItem('temp_name'), house: house };
-            localStorage.setItem('hoscmic_student', JSON.stringify(student));
-            showProfile(student);
+            const data = {
+                name: localStorage.getItem('temp_name'),
+                house: house,
+                year: 'Year 1',
+                subject: 'Potions',
+                birth: '',
+                enroll: new Date().toLocaleDateString(),
+                title: 'Student'
+            };
+            localStorage.setItem('hoscmic_v2', JSON.stringify(data));
+            renderProfile(data);
         }
 
-        function showProfile(data) {
+        function renderProfile(data) {
+            document.body.className = `flex flex-col items-center justify-center p-4 theme-${data.house}`;
             document.getElementById('login-page').classList.add('hidden');
             document.getElementById('quiz-page').classList.add('hidden');
             document.getElementById('profile-page').classList.remove('hidden');
+
+            document.getElementById('p-name').innerText = data.name;
+            document.getElementById('p-house').innerText = data.house;
+            document.getElementById('p-enroll').innerText = data.enroll;
+            document.getElementById('in-year').value = data.year;
+            document.getElementById('in-sub').value = data.subject;
+            document.getElementById('in-birth').value = data.birth;
             
-            const info = houseData[data.house];
-            document.getElementById('student-name').innerText = data.name;
-            document.getElementById('house-name').innerText = data.house;
-            document.getElementById('house-desc').innerText = info.desc;
-            document.getElementById('house-banner').style.backgroundImage = `url('${info.img}')`;
-            document.getElementById('house-banner').style.backgroundSize = "cover";
-            document.getElementById('wax-seal').style.backgroundColor = info.seal;
+            // Icon set
+            const icons = {"Gryffindor":"🦁","Slytherin":"🐍","Ravenclaw":"🦅","Hufflepuff":"🦡"};
+            document.getElementById('house-emblem').innerText = icons[data.house];
+        }
+
+        function updateData() {
+            const current = JSON.parse(localStorage.getItem('hoscmic_v2'));
+            current.year = document.getElementById('in-year').value;
+            current.subject = document.getElementById('in-sub').value;
+            current.birth = document.getElementById('in-birth').value;
+            localStorage.setItem('hoscmic_v2', JSON.stringify(current));
+        }
+
+        function logout() {
+            if(confirm("Mischief Managed? Ini akan menghapus jejakmu (Clear Data).")) {
+                localStorage.clear();
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hoscmic - Student Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@400;700&family=Quicksand:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        :root { --accent: #d4af37; --glow: rgba(212, 175, 55, 0.5); }
+        body { 
+            background: radial-gradient(circle at center, #1a1a1a 0%, #050505 100%);
+            color: #eee; font-family: 'Quicksand', sans-serif; min-height: 100vh; overflow-x: hidden;
+        }
+        .cinzel { font-family: 'Cinzel Decorative', cursive; }
+        
+        /* Glassmorphism 3D Card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 25px 45px rgba(0,0,0,0.5), inset 0 0 15px var(--glow);
+            border-radius: 20px;
+            transition: 0.5s;
+        }
+        .glass-card:hover { transform: translateY(-5px) scale(1.01); border-color: var(--accent); }
+
+        /* Sparkle Animation */
+        .sparkle {
+            position: absolute; width: 4px; height: 4px; border-radius: 50%;
+            background: white; box-shadow: 0 0 10px white;
+            animation: blink 2s infinite ease-in-out;
+        }
+        @keyframes blink { 0%, 100% { opacity: 0; transform: scale(0.5); } 50% { opacity: 1; transform: scale(1.2); } }
+
+        /* House Specific Themes */
+        .theme-Gryffindor { --accent: #ff4d4d; --glow: rgba(255, 77, 77, 0.4); }
+        .theme-Slytherin { --accent: #2ecc71; --glow: rgba(46, 204, 113, 0.4); }
+        .theme-Ravenclaw { --accent: #3498db; --glow: rgba(52, 152, 219, 0.4); }
+        .theme-Hufflepuff { --accent: #f1c40f; --glow: rgba(241, 196, 15, 0.4); }
+
+        .accent-text { color: var(--accent); text-shadow: 0 0 10px var(--glow); }
+        .accent-border { border-color: var(--accent); }
+        .accent-bg { background: var(--accent); }
+
+        input, select { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); color: white; border-radius: 8px; padding: 5px 10px; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body class="flex flex-col items-center justify-center p-4">
+
+    <div id="login-page" class="w-full max-w-md text-center py-20">
+        <h1 class="cinzel text-5xl mb-4 accent-text">HOSCMIC</h1>
+        <div class="glass-card p-8 mt-10">
+            <p class="cinzel text-sm tracking-widest mb-6 uppercase">The Great Hall Entrance</p>
+            <input id="username" type="text" placeholder="Firstname_Lastname" class="w-full mb-4 text-center">
+            <button onclick="startSorting()" class="w-full py-3 cinzel font-bold accent-bg text-black rounded-lg hover:brightness-110 transition">Reveal Your Destiny</button>
+        </div>
+    </div>
+
+    <div id="quiz-page" class="hidden w-full max-w-xl">
+        <div class="glass-card p-10 relative overflow-hidden">
+            <div id="quiz-content">
+                <h2 id="question-text" class="text-2xl cinzel text-center mb-8">...</h2>
+                <div id="options-container" class="grid gap-4"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="profile-page" class="hidden w-full max-w-3xl">
+        <div class="flex justify-between items-center mb-4 px-2">
+            <h2 class="cinzel text-xl accent-text italic">The Great Hall</h2>
+            <button onclick="logout()" class="text-xs uppercase tracking-widest opacity-50 hover:opacity-100 italic">Mischief Managed</button>
+        </div>
+
+        <div id="main-card" class="glass-card overflow-hidden">
+            <div class="p-8 border-b border-white/10 flex flex-col md:flex-row gap-8 items-center">
+                <div class="relative">
+                    <div class="w-32 h-32 rounded-full border-4 accent-border overflow-hidden bg-gray-900 shadow-[0_0_20px_var(--glow)]">
+                        <img id="profile-img" src="https://api.dicebear.com/7.x/avataaars/svg?seed=Lucky" alt="pfp">
+                    </div>
+                    <div id="house-emblem" class="absolute -bottom-2 -right-2 w-12 h-12 rounded-full bg-black border-2 accent-border flex items-center justify-center text-xl">
+                        ✨
+                    </div>
+                </div>
+
+                <div class="flex-1 text-center md:text-left">
+                    <div class="flex flex-col md:flex-row items-center gap-3">
+                        <h1 id="p-name" class="cinzel text-3xl font-bold">WIZARD NAME</h1>
+                        <span id="p-title" class="px-3 py-1 bg-white/10 rounded text-[10px] uppercase tracking-tighter border accent-border">STUDENT</span>
+                    </div>
+                    <p id="p-house" class="accent-text cinzel tracking-widest text-lg uppercase mt-1">House Name</p>
+                    <p id="p-bio" class="italic text-sm opacity-70 mt-2">"Magic is believing in yourself."</p>
+                </div>
+            </div>
+
+            <div class="p-8 grid md:grid-cols-3 gap-8 text-sm">
+                <div class="space-y-4">
+                    <h3 class="cinzel accent-text border-b border-white/10 pb-1">Academic</h3>
+                    <div><label class="opacity-50 block">Year Level</label> <select id="in-year" class="w-full text-xs" onchange="updateData()"><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option><option>Year 5</option><option>Year 6</option><option>Year 7</option></select></div>
+                    <div><label class="opacity-50 block">Favorite Subject</label> <select id="in-sub" class="w-full text-xs" onchange="updateData()"><option>Potions</option><option>Charms</option><option>DADA</option><option>Transfiguration</option><option>Herbology</option></select></div>
+                </div>
+                <div class="space-y-4">
+                    <h3 class="cinzel accent-text border-b border-white/10 pb-1">Vital Records</h3>
+                    <div><label class="opacity-50 block">Birthday</label> <input type="date" id="in-birth" class="w-full text-xs" onchange="updateData()"></div>
+                    <div><label class="opacity-50 block">Enrollment Date</label> <p id="p-enroll" class="font-mono pt-1 text-xs">2026-03-30</p></div>
+                </div>
+                <div class="space-y-4">
+                    <h3 class="cinzel accent-text border-b border-white/10 pb-1">House Pride</h3>
+                    <div class="bg-white/5 p-4 rounded-lg text-center">
+                        <p class="text-xs uppercase opacity-50">Points Earned</p>
+                        <p id="p-points" class="text-3xl font-bold cinzel mt-1">150</p>
+                    </div>
+                    <div><label class="opacity-50 block">Status</label> <span class="text-green-400">● Active</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Logika Data
+        let questions = [
+            { q: "Apa hal terpenting dalam memenangkan duel?", options: { "Gryffindor": "Keberanian menyerang", "Slytherin": "Taktik licik", "Ravenclaw": "Analisis mantra lawan", "Hufflepuff": "Melindungi teman" }},
+            { q: "Pilih hewan pendamping:", options: { "Gryffindor": "Singa Emas", "Slytherin": "Ular Hijau", "Ravenclaw": "Burung Elang", "Hufflepuff": "Badger Setia" }}
+            // ... Tambahkan 5 lagi pertanyaanmu di sini agar jadi 7
+        ];
+
+        let scores = { "Gryffindor": 0, "Slytherin": 0, "Ravenclaw": 0, "Hufflepuff": 0 };
+        let currentIdx = 0;
+
+        window.onload = () => {
+            const saved = JSON.parse(localStorage.getItem('hoscmic_v2'));
+            if(saved) renderProfile(saved);
+        };
+
+        function startSorting() {
+            const name = document.getElementById('username').value;
+            if(!name.includes('_')) return alert("Gunakan format Firstname_Lastname!");
+            localStorage.setItem('temp_name', name);
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('quiz-page').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if(currentIdx >= questions.length) return finalize();
+            const q = questions[currentIdx];
+            document.getElementById('question-text').innerText = q.q;
+            const container = document.getElementById('options-container');
+            container.innerHTML = '';
+            Object.entries(q.options).forEach(([h, txt]) => {
+                const b = document.createElement('button');
+                b.className = "p-4 glass-card hover:accent-bg hover:text-black transition uppercase text-xs tracking-widest cinzel";
+                b.innerText = txt;
+                b.onclick = () => { scores[h]++; currentIdx++; showQuestion(); };
+                container.appendChild(b);
+            });
+        }
+
+        function finalize() {
+            const house = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+            const data = {
+                name: localStorage.getItem('temp_name'),
+                house: house,
+                year: 'Year 1',
+                subject: 'Potions',
+                birth: '',
+                enroll: new Date().toLocaleDateString(),
+                title: 'Student'
+            };
+            localStorage.setItem('hoscmic_v2', JSON.stringify(data));
+            renderProfile(data);
+        }
+
+        function renderProfile(data) {
+            document.body.className = `flex flex-col items-center justify-center p-4 theme-${data.house}`;
+            document.getElementById('login-page').classList.add('hidden');
+            document.getElementById('quiz-page').classList.add('hidden');
+            document.getElementById('profile-page').classList.remove('hidden');
+
+            document.getElementById('p-name').innerText = data.name;
+            document.getElementById('p-house').innerText = data.house;
+            document.getElementById('p-enroll').innerText = data.enroll;
+            document.getElementById('in-year').value = data.year;
+            document.getElementById('in-sub').value = data.subject;
+            document.getElementById('in-birth').value = data.birth;
+            
+            // Icon set
+            const icons = {"Gryffindor":"🦁","Slytherin":"🐍","Ravenclaw":"🦅","Hufflepuff":"🦡"};
+            document.getElementById('house-emblem').innerText = icons[data.house];
+        }
+
+        function updateData() {
+            const current = JSON.parse(localStorage.getItem('hoscmic_v2'));
+            current.year = document.getElementById('in-year').value;
+            current.subject = document.getElementById('in-sub').value;
+            current.birth = document.getElementById('in-birth').value;
+            localStorage.setItem('hoscmic_v2', JSON.stringify(current));
+        }
+
+        function logout() {
+            if(confirm("Mischief Managed? Ini akan menghapus jejakmu (Clear Data).")) {
+                localStorage.clear();
+                location.reload();
+            }
         }
     </script>
 </body>
